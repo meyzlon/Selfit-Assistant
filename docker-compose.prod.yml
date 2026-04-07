@@ -1,0 +1,21 @@
+services:
+  selfit-assistent:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: selfit-assistent
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    environment:
+      NODE_ENV: production
+      DATABASE_URL: file:./prisma/prod.db
+      SESSION_SECRET: ${SESSION_SECRET}
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-admin@academia.local}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-troque-essa-senha}
+      ADMIN_NAME: ${ADMIN_NAME:-Administrador}
+    volumes:
+      - selfit_sqlite_data:/app/prisma
+
+volumes:
+  selfit_sqlite_data:

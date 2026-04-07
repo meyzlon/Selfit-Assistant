@@ -1,0 +1,2 @@
+ALTER TABLE "DailyReport" ADD COLUMN "lightMonthlyPlansSold" INTEGER NOT NULL DEFAULT 0;
+ALTER TABLE "DailyReport" ADD COLUMN "plusMonthlyPlansSold" INTEGER NOT NULL DEFAULT 0;

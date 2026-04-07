@@ -1,0 +1,11 @@
+.next
+node_modules
+npm-debug.log
+.git
+.gitignore
+.env
+.env.*
+!.env.example
+prisma/dev.db
+prisma/dev.db-journal
+README.md

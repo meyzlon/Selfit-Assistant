@@ -1,0 +1,110 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  ADMIN
+  COLLABORATOR
+}
+
+model User {
+  id           String        @id @default(cuid())
+  name         String
+  email        String        @unique
+  passwordHash String
+  role         UserRole      @default(COLLABORATOR)
+  createdAt    DateTime      @default(now())
+  dailyReports DailyReport[]
+  recoveryEntries RecoveryCampaignEntry[]
+  reminders    ReminderItem[]
+}
+
+model DailyReport {
+  id                  String   @id @default(cuid())
+  userId              String
+  date                DateTime
+  visitsPresential    Int
+  whatsappSalesChats  Int
+  lightPlansSold      Int      @default(0)
+  plusPlansSold       Int      @default(0)
+  megaPlusPlansSold   Int      @default(0)
+  lightMonthlyPlansSold Int    @default(0)
+  plusMonthlyPlansSold  Int    @default(0)
+  plusDiscountApplied Int      @default(0)
+  megaDiscountApplied Int      @default(0)
+  plansSold           Int
+  dayuseSold          Int
+  recoveryActionsCount Int     @default(0)
+  recoveryActionUnitValue Float @default(0)
+  newMemberships      Int
+  cancellations       Int
+  gympassSignups      Int
+  notes               String?
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+  user                User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, date])
+  @@index([date])
+}
+
+model MonthlyTarget {
+  id                         String   @id @default(cuid())
+  month                      String
+  targetPlansSold            Int
+  targetWhatsappSalesChats   Int?
+  targetNewMemberships       Int?
+  targetConversionRate       Float?
+  averagePlanTicket          Float?
+  createdAt                  DateTime @default(now())
+  updatedAt                  DateTime @updatedAt
+
+  @@unique([month])
+}
+
+model ReminderItem {
+  id        String   @id @default(cuid())
+  userId    String
+  title     String
+  notes     String?
+  taskDate  DateTime?
+  startTime String?
+  endTime   String?
+  remindAt  DateTime?
+  isDone    Boolean  @default(false)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, taskDate])
+  @@index([userId, remindAt])
+}
+
+model RecoverySettings {
+  id                  String   @id @default("default")
+  debtorStudentsCount Int      @default(0)
+  recoveryActionValue Float    @default(0)
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+}
+
+model RecoveryCampaignEntry {
+  id                    String   @id @default(cuid())
+  userId                String
+  date                  DateTime
+  campaignTotalRecoveredCount Int @default(0)
+  dailyRecoveredCount   Int      @default(0)
+  recoveryActionUnitValue Float  @default(0)
+  notes                 String?
+  createdAt             DateTime @default(now())
+  updatedAt             DateTime @updatedAt
+  user                  User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, date])
+  @@index([date])
+}
