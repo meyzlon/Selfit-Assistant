@@ -9,6 +9,7 @@ import {
   Menu,
   Settings,
   TrendingUp,
+  Wallet,
 } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
@@ -62,6 +63,11 @@ const baseNavItems = [
     href: "/recurrence-projections",
     label: "Projeções",
     icon: TrendingUp,
+  },
+  {
+    href: "/commissions",
+    label: "Comissões",
+    icon: Wallet,
   },
   {
     href: "/reminders",

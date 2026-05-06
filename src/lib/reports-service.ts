@@ -92,6 +92,7 @@ export async function getDetailedReportByRange(viewer: Viewer, range: ReportRang
         plusMonthlyPlansSold: report.plusMonthlyPlansSold,
         plusDiscountApplied: report.plusDiscountApplied,
         megaDiscountApplied: report.megaDiscountApplied,
+        firstMonthOfferUnitPrice: report.firstMonthOfferUnitPrice,
         plansSold: report.plansSold,
         dayuseSold: report.dayuseSold,
         cancellations: report.cancellations,

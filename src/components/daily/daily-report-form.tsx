@@ -79,11 +79,13 @@ const emptyForm: DailyReportState = {
 type DailyReportFormProps = {
   session: SessionUser;
   collaborators: Collaborator[];
+  firstMonthOfferPrice: number;
 };
 
 export function DailyReportForm({
   session,
   collaborators,
+  firstMonthOfferPrice,
 }: DailyReportFormProps) {
   const today = useMemo(() => getTodayKeyInSaoPaulo(), []);
   const [selectedDate, setSelectedDate] = useState(today);
@@ -114,6 +116,7 @@ export function DailyReportForm({
     plusDiscountApplied: form.plusFirstMonthOffer ? form.plusPlansSold : 0,
     megaDiscountApplied: form.megaFirstMonthOffer ? form.megaPlusPlansSold : 0,
     dayuseSold: form.dayuseSold,
+    promotionalFirstMonthPrice: firstMonthOfferPrice,
   });
 
   useEffect(() => {
@@ -416,7 +419,7 @@ export function DailyReportForm({
                 />
                 <div className="flex items-center justify-between rounded-md border border-border/70 px-3 py-2">
                   <Label htmlFor="plus-first-month" className="text-xs text-muted-foreground">
-                    Primeiro mês R$ 29,90
+                    Primeiro mês {formatCurrency(firstMonthOfferPrice)}
                   </Label>
                   <Switch
                     id="plus-first-month"
@@ -444,7 +447,7 @@ export function DailyReportForm({
                 />
                 <div className="flex items-center justify-between rounded-md border border-border/70 px-3 py-2">
                   <Label htmlFor="mega-first-month" className="text-xs text-muted-foreground">
-                    Primeiro mês R$ 29,90
+                    Primeiro mês {formatCurrency(firstMonthOfferPrice)}
                   </Label>
                   <Switch
                     id="mega-first-month"

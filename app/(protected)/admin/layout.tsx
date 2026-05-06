@@ -7,9 +7,10 @@ type LayoutProps = {
 };
 
 const links = [
-  { href: "/admin/users", label: "Usuários" },
+  { href: "/admin/users", label: "Usuarios" },
   { href: "/admin/targets", label: "Metas" },
-  { href: "/admin/recovery-actions", label: "Ações de recuperação" },
+  { href: "/admin/sales-settings", label: "Config. vendas" },
+  { href: "/admin/recovery-actions", label: "Acoes de recuperacao" },
 ];
 
 export default async function AdminLayout({ children }: LayoutProps) {

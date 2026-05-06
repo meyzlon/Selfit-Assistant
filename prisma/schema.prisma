@@ -37,6 +37,7 @@ model DailyReport {
   plusMonthlyPlansSold  Int    @default(0)
   plusDiscountApplied Int      @default(0)
   megaDiscountApplied Int      @default(0)
+  firstMonthOfferUnitPrice Float @default(29.9)
   plansSold           Int
   dayuseSold          Int
   recoveryActionsCount Int     @default(0)
@@ -51,6 +52,13 @@ model DailyReport {
 
   @@unique([userId, date])
   @@index([date])
+}
+
+model SalesSettings {
+  id                        String   @id @default("default")
+  promotionalFirstMonthPrice Float   @default(119.9)
+  createdAt                 DateTime @default(now())
+  updatedAt                 DateTime @updatedAt
 }
 
 model MonthlyTarget {
@@ -107,4 +115,17 @@ model RecoveryCampaignEntry {
 
   @@unique([userId, date])
   @@index([date])
+}
+
+model CommissionMonthlyReport {
+  id                 String   @id @default(cuid())
+  month              String   @unique
+  revenueReceived    Float    @default(0)
+  recoveredAmount    Float    @default(0)
+  delinquencyPercent Float    @default(8)
+  npsScore           Float    @default(70)
+  npsResponseRate    Float    @default(20)
+  updatedByUserId    String?
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
 }

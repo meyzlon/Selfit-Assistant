@@ -50,10 +50,15 @@ type RevenueInput = {
   plusDiscountApplied: number;
   megaDiscountApplied: number;
   dayuseSold: number;
+  promotionalFirstMonthPrice?: number;
   recoveryActionsRevenue?: number;
 };
 
 export function calculateRevenueFromInputs(input: RevenueInput): RevenueBreakdown {
+  const promotionalFirstMonthPrice = Math.max(
+    0,
+    input.promotionalFirstMonthPrice ?? PROMOTIONAL_FIRST_MONTH_PRICE,
+  );
   const plusAtRegularPrice = Math.max(0, input.plusPlansSold - input.plusDiscountApplied);
   const megaAtRegularPrice = Math.max(
     0,
@@ -63,10 +68,10 @@ export function calculateRevenueFromInputs(input: RevenueInput): RevenueBreakdow
   const lightPlans = input.lightPlansSold * LIGHT_PLAN_PRICE;
   const plusPlans =
     plusAtRegularPrice * PLUS_PLAN_PRICE +
-    input.plusDiscountApplied * PROMOTIONAL_FIRST_MONTH_PRICE;
+    input.plusDiscountApplied * promotionalFirstMonthPrice;
   const megaPlusPlans =
     megaAtRegularPrice * MEGA_PLUS_PLAN_PRICE +
-    input.megaDiscountApplied * PROMOTIONAL_FIRST_MONTH_PRICE;
+    input.megaDiscountApplied * promotionalFirstMonthPrice;
   const lightMonthlyPlans =
     input.lightMonthlyPlansSold * LIGHT_MONTHLY_PLAN_PRICE;
   const plusMonthlyPlans =
@@ -109,7 +114,7 @@ export function calculateRevenueFromReport(
     | "dayuseSold"
     | "recoveryActionsCount"
     | "recoveryActionUnitValue"
-  >,
+  > & { firstMonthOfferUnitPrice?: number | null },
 ) {
   const recoveryActionsRevenue =
     report.recoveryActionsCount * report.recoveryActionUnitValue;
@@ -123,6 +128,8 @@ export function calculateRevenueFromReport(
     plusDiscountApplied: report.plusDiscountApplied,
     megaDiscountApplied: report.megaDiscountApplied,
     dayuseSold: report.dayuseSold,
+    promotionalFirstMonthPrice:
+      report.firstMonthOfferUnitPrice ?? PROMOTIONAL_FIRST_MONTH_PRICE,
     recoveryActionsRevenue,
   });
 }
@@ -150,25 +157,27 @@ export function zeroTotals(): Totals {
 }
 
 export function sumTotals(
-  reports: Pick<
-    DailyReport,
-    | "visitsPresential"
-    | "whatsappSalesChats"
-    | "plansSold"
-    | "dayuseSold"
-    | "newMemberships"
-    | "cancellations"
-    | "gympassSignups"
-    | "recoveryActionsCount"
-    | "recoveryActionUnitValue"
-    | "lightPlansSold"
-    | "plusPlansSold"
-    | "megaPlusPlansSold"
-    | "lightMonthlyPlansSold"
-    | "plusMonthlyPlansSold"
-    | "plusDiscountApplied"
-    | "megaDiscountApplied"
-  >[],
+  reports: Array<
+    Pick<
+      DailyReport,
+      | "visitsPresential"
+      | "whatsappSalesChats"
+      | "plansSold"
+      | "dayuseSold"
+      | "newMemberships"
+      | "cancellations"
+      | "gympassSignups"
+      | "recoveryActionsCount"
+      | "recoveryActionUnitValue"
+      | "lightPlansSold"
+      | "plusPlansSold"
+      | "megaPlusPlansSold"
+      | "lightMonthlyPlansSold"
+      | "plusMonthlyPlansSold"
+      | "plusDiscountApplied"
+      | "megaDiscountApplied"
+    > & { firstMonthOfferUnitPrice?: number | null }
+  >,
 ): Totals {
   return reports.reduce<Totals>((acc, report) => {
     acc.visitsPresential += report.visitsPresential;

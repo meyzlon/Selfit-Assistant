@@ -9,6 +9,7 @@ import {
   adjustDebtorStudentsCount,
   RECOVERY_SETTINGS_SINGLETON_ID,
 } from "@/lib/recovery-settings";
+import { getOrCreateSalesSettings } from "@/lib/sales-settings";
 import { dailyReportSchema } from "@/lib/schemas/daily-report";
 
 type Params = {
@@ -33,7 +34,12 @@ export async function PATCH(request: Request, { params }: Params) {
   const { id } = await params;
   const existing = await db.dailyReport.findUnique({
     where: { id },
-    select: { id: true, userId: true, date: true, recoveryActionsCount: true },
+    select: {
+      id: true,
+      userId: true,
+      date: true,
+      recoveryActionsCount: true,
+    },
   });
   if (!existing) {
     return notFound("Registro nao encontrado.");
@@ -74,6 +80,7 @@ export async function PATCH(request: Request, { params }: Params) {
     data.lightMonthlyPlansSold +
     data.plusMonthlyPlansSold;
   const newMemberships = plansSold;
+  const salesSettings = await getOrCreateSalesSettings();
 
   try {
     const updated = await db.dailyReport.update({
@@ -89,6 +96,7 @@ export async function PATCH(request: Request, { params }: Params) {
         plusMonthlyPlansSold: data.plusMonthlyPlansSold,
         plusDiscountApplied,
         megaDiscountApplied,
+        firstMonthOfferUnitPrice: salesSettings.promotionalFirstMonthPrice,
         plansSold,
         dayuseSold: data.dayuseSold,
         newMemberships,

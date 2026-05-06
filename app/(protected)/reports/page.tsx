@@ -17,6 +17,7 @@ import { parseReportPeriod } from "@/lib/report-period";
 import { formatCurrency, formatDate, formatInteger } from "@/lib/format";
 import { calculateGympassEquivalentRevenue } from "@/lib/metrics";
 import { getDetailedReportByRange } from "@/lib/reports-service";
+import { getOrCreateSalesSettings } from "@/lib/sales-settings";
 
 type PageProps = {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
@@ -31,6 +32,7 @@ export default async function ReportsPage({ searchParams }: PageProps) {
     startDateKey: period.startDateKey,
     endDateKey: period.endDateKey,
   });
+  const salesSettings = await getOrCreateSalesSettings();
   const monthKeys = [...new Set(report.rows.map((row) => row.date.slice(0, 7)))];
   const monthlyTargets = monthKeys.length
     ? await db.monthlyTarget.findMany({
@@ -152,6 +154,7 @@ export default async function ReportsPage({ searchParams }: PageProps) {
             rows={report.rows}
             isAdmin={session.role === "ADMIN"}
             monthlyTargetsByMonth={monthlyTargetsByMonth}
+            promotionalFirstMonthPrice={salesSettings.promotionalFirstMonthPrice}
           />
         </CardContent>
       </Card>

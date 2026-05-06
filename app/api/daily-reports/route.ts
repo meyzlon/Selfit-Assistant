@@ -9,6 +9,7 @@ import {
   parseDateKey,
 } from "@/lib/date-utils";
 import { db } from "@/lib/db";
+import { getOrCreateSalesSettings } from "@/lib/sales-settings";
 import { dailyReportSchema } from "@/lib/schemas/daily-report";
 
 export async function GET(request: Request) {
@@ -126,6 +127,8 @@ export async function POST(request: Request) {
   const newMemberships = plansSold;
 
   const date = parseDateKey(data.date);
+  const salesSettings = await getOrCreateSalesSettings();
+  const firstMonthOfferUnitPrice = salesSettings.promotionalFirstMonthPrice;
   const report = await db.dailyReport.upsert({
     where: {
       userId_date: {
@@ -143,6 +146,7 @@ export async function POST(request: Request) {
       plusMonthlyPlansSold: data.plusMonthlyPlansSold,
       plusDiscountApplied,
       megaDiscountApplied,
+      firstMonthOfferUnitPrice,
       plansSold,
       dayuseSold: data.dayuseSold,
       newMemberships,
@@ -162,6 +166,7 @@ export async function POST(request: Request) {
       plusMonthlyPlansSold: data.plusMonthlyPlansSold,
       plusDiscountApplied,
       megaDiscountApplied,
+      firstMonthOfferUnitPrice,
       plansSold,
       dayuseSold: data.dayuseSold,
       recoveryActionsCount: 0,

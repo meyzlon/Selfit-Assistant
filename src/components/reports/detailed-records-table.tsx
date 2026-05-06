@@ -61,6 +61,7 @@ export type DetailedRecordRow = {
   plusMonthlyPlansSold: number;
   plusDiscountApplied: number;
   megaDiscountApplied: number;
+  firstMonthOfferUnitPrice: number;
   plansSold: number;
   dayuseSold: number;
   cancellations: number;
@@ -76,6 +77,7 @@ type DetailedRecordsTableProps = {
   rows: DetailedRecordRow[];
   isAdmin: boolean;
   monthlyTargetsByMonth: Record<string, number>;
+  promotionalFirstMonthPrice: number;
 };
 
 type EditFormState = {
@@ -118,6 +120,7 @@ export function DetailedRecordsTable({
   rows,
   isAdmin,
   monthlyTargetsByMonth,
+  promotionalFirstMonthPrice,
 }: DetailedRecordsTableProps) {
   const router = useRouter();
   const sortedDateKeys = useMemo(
@@ -392,9 +395,10 @@ export function DetailedRecordsTable({
         ? editForm.megaPlusPlansSold
         : 0,
       dayuseSold: editForm.dayuseSold,
+      promotionalFirstMonthPrice,
       recoveryActionsRevenue: editingRow?.recoveryActionsRevenue ?? 0,
     });
-  }, [editForm, editingRow]);
+  }, [editForm, editingRow, promotionalFirstMonthPrice]);
 
   return (
     <div className="space-y-4">
@@ -860,7 +864,7 @@ export function DetailedRecordsTable({
                     />
                     <div className="flex items-center justify-between rounded-md border border-border/70 px-3 py-2">
                       <Label className="text-xs text-muted-foreground">
-                        Primeiro mês R$ 29,90
+                        Primeiro mês {formatCurrency(promotionalFirstMonthPrice)}
                       </Label>
                       <Switch
                         checked={editForm.plusFirstMonthOffer}
@@ -886,7 +890,7 @@ export function DetailedRecordsTable({
                     />
                     <div className="flex items-center justify-between rounded-md border border-border/70 px-3 py-2">
                       <Label className="text-xs text-muted-foreground">
-                        Primeiro mês R$ 29,90
+                        Primeiro mês {formatCurrency(promotionalFirstMonthPrice)}
                       </Label>
                       <Switch
                         checked={editForm.megaFirstMonthOffer}

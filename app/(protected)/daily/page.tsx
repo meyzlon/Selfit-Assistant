@@ -4,9 +4,11 @@ import { DailyReportForm } from "@/components/daily/daily-report-form";
 import { PageTitle } from "@/components/layout/page-title";
 import { requirePageSession } from "@/lib/auth/session";
 import { db } from "@/lib/db";
+import { getOrCreateSalesSettings } from "@/lib/sales-settings";
 
 export default async function DailyPage() {
   const session = await requirePageSession();
+  const salesSettings = await getOrCreateSalesSettings();
   const users =
     session.role === UserRole.ADMIN
       ? await db.user.findMany({
@@ -23,6 +25,7 @@ export default async function DailyPage() {
       <DailyReportForm
         session={session}
         collaborators={users}
+        firstMonthOfferPrice={salesSettings.promotionalFirstMonthPrice}
       />
     </div>
   );
